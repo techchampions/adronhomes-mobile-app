@@ -18,6 +18,7 @@ import FAQAccordion from "../pages/FAQScreen";
 import ForgotPassword from "../pages/ForgotPassword";
 import InvestmentForm from "../pages/InvestInProperty";
 import InvestmentDetailForm from "../pages/InvestmentDetailForm";
+import AnalyticsTracker from "../utils/GoogleAnalyticsTracker";
 import Login from "../pages/Login";
 import MyProfileScreen from "../pages/MyProfileScreen";
 import MyPropertyDetail from "../pages/MyPropertyDetail";
@@ -83,6 +84,7 @@ const AllRoutes = () => {
 
   return (
     <BrowserRouter>
+      <AnalyticsTracker />
       <ScrollToTop /> 
       <Suspense fallback={<Loader className="h-[100px] w-[100px]" />}>
         <Routes>

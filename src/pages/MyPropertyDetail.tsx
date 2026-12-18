@@ -66,16 +66,16 @@ const MyPropertyDetail = () => {
   const params = useParams();
   const id = params?.id;
   const { data, isLoading, isError } = useGetPropertyPlanByID(id ?? "");
-  const boughtUnits = data?.plan_properties.number_of_unit || 0;
+  const boughtUnits = data?.plan_properties?.number_of_unit || 0;
   useEffect(() => {
     if (
-      data?.plan_properties.payment_percentage === 100 &&
-      data?.plan_properties.infrastructure_percentage === 100 &&
-      data?.plan_properties.other_percentage === 100
+      data?.plan_properties?.payment_percentage === 100 &&
+      data?.plan_properties?.infrastructure_percentage === 100 &&
+      data?.plan_properties?.other_percentage === 100
     ) {
       openModal(<RequestDocument />);
     }
-  }, [data?.plan_properties.payment_percentage, openModal]);
+  }, [data?.plan_properties?.payment_percentage, openModal]);
 
   if (isLoading) {
     return <Loader />;
@@ -83,44 +83,44 @@ const MyPropertyDetail = () => {
   if (isError) {
     return <ApiErrorBlock />;
   }
-  const gifts = data?.plan_properties.eligible_gifts || [];
+  const gifts = data?.plan_properties?.eligible_gifts || [];
   const eligible_gifts = gifts.filter((item) => !item.is_claimed);
   const requested_gifts = gifts.filter(
     (item) => item.is_claimed && item.gift_request
   );
-  const transactions: Transaction[] = data?.transactions.data ?? [];
+  const transactions: Transaction[] = data?.transactions?.data ?? [];
   const infrastructureBreakDown = data?.infrastructure_break_down || [];
   const OtherFeesBreakDown = data?.others_fee_break_down || [];
-  const paymentProgress = data?.plan_properties.payment_percentage || 0;
+  const paymentProgress = data?.plan_properties?.payment_percentage || 0;
   const repaymentAmt = data?.next_repayment?.amount || 0;
   const infrastructureProgress =
-    data?.plan_properties.infrastructure_percentage || 0;
-  const otherFeeProgress = data?.plan_properties.other_percentage || 0;
+    data?.plan_properties?.infrastructure_percentage || 0;
+  const otherFeeProgress = data?.plan_properties?.other_percentage || 0;
   const handleViewProperty = () => {
     navigate(
       `/dashboard/properties/${
-        data?.plan_properties.property.slug
-          ? data?.plan_properties.property.slug
-          : data?.plan_properties.property.id
+        data?.plan_properties?.property?.slug
+          ? data?.plan_properties?.property?.slug
+          : data?.plan_properties?.property?.id
       }`
     );
   };
   const completeInitialPropertyPayment = () => {
     resetPaymentDetails();
     setPaymentDetails({
-      planId: data?.plan_properties.id,
+      planId: data?.plan_properties?.id,
     });
-    if (data?.payment.id) {
+    if (data?.payment?.id) {
       openModal(
         <SelectPaymentMethod
-          subscription_form={data.plan_properties.property.initial_deposit}
+          subscription_form={data.plan_properties?.property?.initial_deposit}
           amount={
-            (data?.plan_properties.paid_amount || 0) +
-            (data?.plan_properties.property.initial_deposit || 0)
+            (data?.plan_properties?.paid_amount || 0) +
+            (data?.plan_properties?.property?.initial_deposit || 0)
           }
-          user_property_id={data?.user_property.id || 0}
-          payment_id={data?.payment.id}
-          payment_type={Number(data?.plan_properties.payment_type)}
+          user_property_id={data?.user_property?.id || 0}
+          payment_id={data?.payment?.id}
+          payment_type={Number(data?.plan_properties?.payment_type)}
           goBack={closeModal}
         />
       );
@@ -131,25 +131,25 @@ const MyPropertyDetail = () => {
   const makePaymentForProperty = () => {
     resetPaymentDetails();
     setPaymentDetails({
-      planId: data?.plan_properties.id,
+      planId: data?.plan_properties?.id,
     });
     openModal(
       <InputAmount
         goBack={makePaymentForProperty}
         repaymentAmount={repaymentAmt}
-        dueDate={data?.next_repayment.due_date}
+        dueDate={data?.next_repayment?.due_date}
       />
     );
   };
   const makeInfrastructurePayment = () => {
     resetPaymentDetails();
     // setPaymentDetails({
-    //   planId: data?.plan_properties.id,
+    //   planId: data?.plan_properties?.id,
     // });
     openModal(
       <InputInfrastructureAmount
         goBack={makeInfrastructurePayment}
-        planID={data?.plan_properties.id}
+        planID={data?.plan_properties?.id}
         type="infrastructure"
         purpose="infrastructure"
       />
@@ -158,12 +158,12 @@ const MyPropertyDetail = () => {
   const makeOtherFeesPayment = () => {
     resetPaymentDetails();
     // setPaymentDetails({
-    //   planId: data?.plan_properties.id,
+    //   planId: data?.plan_properties?.id,
     // });
     openModal(
       <InputInfrastructureAmount
         goBack={makeInfrastructurePayment}
-        planID={data?.plan_properties.id}
+        planID={data?.plan_properties?.id}
         type="other"
         purpose="others"
       />
@@ -188,8 +188,8 @@ const MyPropertyDetail = () => {
     // }
   };
   const renderButton = () => {
-    const docLength = data?.contract_documents.length || 0;
-    if (data?.payment.status === 0) {
+    const docLength = data?.contract_documents?.length || 0;
+    if (data?.payment?.status === 0) {
       if (data.payment.payment_type === "Bank Transfer") {
         return (
           <div className="flex items-center gap-1 text-white/50">
@@ -222,8 +222,8 @@ const MyPropertyDetail = () => {
         );
       }
     }
-    if (data?.payment.status === 1) {
-      if (data.contract.unique_contract_id) {
+    if (data?.payment?.status === 1) {
+      if (data.contract?.unique_contract_id) {
         if (paymentProgress === 100) {
           if (docLength > 0) {
             return (
@@ -305,7 +305,7 @@ const MyPropertyDetail = () => {
         </div>
       );
     } else if (
-      data?.payment.payment_type === "Bank Transfer" &&
+      data?.payment?.payment_type === "Bank Transfer" &&
       data.payment.status === 0
     ) {
       return (
@@ -317,7 +317,7 @@ const MyPropertyDetail = () => {
         </div>
       );
     } else if (
-      data?.payment.payment_type === "Bank Transfer" &&
+      data?.payment?.payment_type === "Bank Transfer" &&
       data.payment.status === 2
     ) {
       return (
@@ -336,7 +336,7 @@ const MyPropertyDetail = () => {
         </div>
       );
     } else if (
-      data?.payment.payment_type === "Paystack" &&
+      data?.payment?.payment_type === "Paystack" &&
       data.payment.status === 0
     ) {
       return (
@@ -355,7 +355,7 @@ const MyPropertyDetail = () => {
         </div>
       );
     } else if (
-      data?.payment.payment_type === "Paystack" &&
+      data?.payment?.payment_type === "Paystack" &&
       data.payment.status === 2
     ) {
       return (
@@ -373,7 +373,7 @@ const MyPropertyDetail = () => {
           </div>
         </div>
       );
-    } else if (data?.payment.status === 1) {
+    } else if (data?.payment?.status === 1) {
       return (
         <Button
           onClick={makePaymentForProperty}
@@ -397,8 +397,8 @@ const MyPropertyDetail = () => {
       {eligible_gifts.length > 0 && (
         <GiftIndicator
           eligible_gifts={eligible_gifts}
-          property_id={data?.user_property.property_id || 0}
-          plan_id={data?.plan_properties.id}
+          property_id={data?.user_property?.property_id || 0}
+          plan_id={data?.plan_properties?.id}
         />
       )}
       {requested_gifts.length > 0 && (
@@ -433,7 +433,7 @@ const MyPropertyDetail = () => {
                 <div className="flex w-full justify-between items-center">
                   <p className="text-xs text-white/80">Property Payment</p>
                   {/* <div className="py-1 px-3 rounded-lg bg-white/20 text-sm text-white">
-                    {data?.plan_properties.number_of_unit} units
+                    {data?.plan_properties?.number_of_unit} units
                   </div> */}
                   <div className="bg-white/20 rounded-xl px-4 py-1 gap-1 flex flex-col">
                     <div className="flex justify-between w-full gap-4">
@@ -451,18 +451,18 @@ const MyPropertyDetail = () => {
                 <div className="bg-white/50 rounded-lg px-5 py-1 w-fit text-sm text-white flex items-center">
                   +{" "}
                   {formatPrice(
-                    Number(data?.plan_properties.property.initial_deposit)
+                    Number(data?.plan_properties?.property?.initial_deposit)
                   )}{" "}
                   Subscription-form
                 </div>
 
                 <div className="flex justify-between items-baseline text-sm mt-2 w-fit text-white">
                   <span className="text-white text-2xl md:text-4xl">
-                    {formatPrice(data?.plan_properties.paid_amount ?? 0)}
+                    {formatPrice(data?.plan_properties?.paid_amount ?? 0)}
                   </span>
                   /
                   <span className="text-white/50 text-sm md:text-md">
-                    {formatPrice(data?.plan_properties.total_amount ?? 0)}
+                    {formatPrice(data?.plan_properties?.total_amount ?? 0)}
                   </span>
                 </div>
                 <div className="w-full h-2.5 bg-green-900/50 rounded-full overflow-hidden">
@@ -470,7 +470,7 @@ const MyPropertyDetail = () => {
                     className="h-full bg-white rounded-3xl"
                     style={{
                       width: `${
-                        data?.plan_properties.payment_percentage ?? 0
+                        data?.plan_properties?.payment_percentage ?? 0
                       }%`,
                     }}
                   ></div>
@@ -493,13 +493,13 @@ const MyPropertyDetail = () => {
                     </div>
                   </div>
                 )
-              ) : data?.plan_properties.status === 1 ? (
+              ) : data?.plan_properties?.status === 1 ? (
                 <Button
                   onClick={makePaymentForProperty}
                   label="Make Payment"
                   className="mt-5 bg-white !text-adron-green !w-fit px-6 text-sm"
                 />
-              ) : data?.plan_properties.payment_method === "paystack" ? (
+              ) : data?.plan_properties?.payment_method === "paystack" ? (
                 <Button
                   onClick={completeInitialPropertyPayment}
                   label="Complete Initial Payment"
@@ -516,10 +516,10 @@ const MyPropertyDetail = () => {
               <div className="flex bg-white/20 justify-between p-4 rounded-2xl">
                 <div className="flex flex-col gap-2">
                   <p className="text-sm text-white">
-                    {data?.plan_properties.payment_percentage === 100 ? (
+                    {data?.plan_properties?.payment_percentage === 100 ? (
                       "Payment Complete"
-                    ) : data?.plan_properties.repayment_schedule ? (
-                      `${data.plan_properties.repayment_schedule}`
+                    ) : data?.plan_properties?.repayment_schedule ? (
+                      `${data?.plan_properties?.repayment_schedule}`
                     ) : (
                       <InlineLoader />
                     )}
@@ -528,10 +528,10 @@ const MyPropertyDetail = () => {
                 </div>
                 <div className="flex flex-col gap-2 text-right">
                   <p className="text-sm text-white">
-                    {data?.plan_properties.payment_percentage === 100
+                    {data?.plan_properties?.payment_percentage === 100
                       ? "Payment Complete"
                       : formatDate(
-                          data?.plan_properties.next_payment_date ??
+                          data?.plan_properties?.next_payment_date ??
                             "Loading..."
                         )}
                   </p>
@@ -547,13 +547,13 @@ const MyPropertyDetail = () => {
                   <div className="flex justify-between items-baseline text-sm mt-2 w-fit text-white">
                     <span className="text-white text-2xl md:text-4xl">
                       {formatPrice(
-                        data?.plan_properties.paid_infrastructure_amount ?? 0
+                        data?.plan_properties?.paid_infrastructure_amount ?? 0
                       )}
                     </span>
                     /
                     <span className="text-white/50 text-sm md:text-md">
                       {formatPrice(
-                        data?.plan_properties.infrastructure_amount || 0
+                        data?.plan_properties?.infrastructure_amount || 0
                       )}
                     </span>
                   </div>
@@ -562,7 +562,7 @@ const MyPropertyDetail = () => {
                       className="h-full bg-white rounded-3xl"
                       style={{
                         width: `${
-                          data?.plan_properties.infrastructure_percentage ?? 0
+                          data?.plan_properties?.infrastructure_percentage ?? 0
                         }%`,
                       }}
                     ></div>
@@ -599,17 +599,17 @@ const MyPropertyDetail = () => {
                 <div className="flex bg-white/10 invisible justify-between p-4 rounded-2xl">
                   <div className="flex flex-col gap-2">
                     <p className="text-sm text-white">
-                      {data?.plan_properties.infrastructure_percentage === 100
+                      {data?.plan_properties?.infrastructure_percentage === 100
                         ? "Payment Complete"
                         : "View Payment Breakdown"}
                     </p>
                   </div>
                   <div className="flex flex-col gap-2 text-right">
                     <p className="text-sm text-white">
-                      {data?.plan_properties.infrastructure_percentage === 100
+                      {data?.plan_properties?.infrastructure_percentage === 100
                         ? "Payment Complete"
                         : formatDate(
-                            data?.plan_properties.start_date ?? "Loading..."
+                            data?.plan_properties?.start_date ?? "Loading..."
                           )}
                     </p>
                     <p className="text-xs text-white">Last Payment</p>
@@ -625,12 +625,12 @@ const MyPropertyDetail = () => {
                   <div className="flex justify-between items-baseline text-sm mt-2 w-fit text-white">
                     <span className="text-white text-2xl md:text-4xl">
                       {formatPrice(
-                        data?.plan_properties.paid_other_amount ?? 0
+                        data?.plan_properties?.paid_other_amount ?? 0
                       )}
                     </span>
                     /
                     <span className="text-white/50 text-sm md:text-md">
-                      {formatPrice(data?.plan_properties.other_amount ?? 0)}
+                      {formatPrice(data?.plan_properties?.other_amount ?? 0)}
                     </span>
                   </div>
                   <div className="w-full h-2.5 bg-green-900/50 rounded-full overflow-hidden">
@@ -638,7 +638,7 @@ const MyPropertyDetail = () => {
                       className="h-full bg-white rounded-3xl"
                       style={{
                         width: `${
-                          data?.plan_properties.other_percentage ?? 0
+                          data?.plan_properties?.other_percentage ?? 0
                         }%`,
                       }}
                     ></div>
@@ -675,17 +675,17 @@ const MyPropertyDetail = () => {
                 <div className="flex bg-white/10 invisible justify-between p-4 rounded-2xl">
                   <div className="flex flex-col gap-2">
                     <p className="text-sm text-white">
-                      {data?.plan_properties.other_percentage === 100
+                      {data?.plan_properties?.other_percentage === 100
                         ? "Payment Complete"
                         : "View Payment Breakdown"}
                     </p>
                   </div>
                   <div className="flex flex-col gap-2 text-right">
                     <p className="text-sm text-white">
-                      {data?.plan_properties.other_percentage === 100
+                      {data?.plan_properties?.other_percentage === 100
                         ? "Payment Complete"
                         : formatDate(
-                            data?.plan_properties.start_date ?? "Loading..."
+                            data?.plan_properties?.start_date ?? "Loading..."
                           )}
                     </p>
                     <p className="text-xs text-white">Last Payment</p>
@@ -702,14 +702,14 @@ const MyPropertyDetail = () => {
               <div className="flex flex-row items-start justify-between">
                 <div className="relative w-[50%] h-[120px] p-6 md:h-[150px] overflow-hidden">
                   <img
-                    src={data?.plan_properties.property.display_image}
+                    src={data?.plan_properties?.property?.display_image}
                     alt="s"
                     className="object-cover w-full h-full rounded-2xl"
                   />
                 </div>
                 <div className="p-6">
                   <div className="py-1 px-3 rounded-lg bg-white/20 text-sm text-white">
-                    x {data?.plan_properties.number_of_unit} units
+                    x {data?.plan_properties?.number_of_unit} units
                   </div>
                 </div>
               </div>
@@ -717,13 +717,13 @@ const MyPropertyDetail = () => {
               <div className="w-full px-6 text-white space-y-5 flex flex-col h-auto">
                 <div className="flex-grow space-y-4">
                   <h4 className="text-lg font-semibold  line-clamp-1">
-                    {data?.plan_properties.property.name ?? "loading..."}
+                    {data?.plan_properties?.property?.name ?? "loading..."}
                   </h4>
                   <div className="flex items-center  text-sm">
                     <HiOutlineLocationMarker className="mr-2 flex-shrink-0" />
                     <p className="truncate">
-                      {data?.plan_properties.property.lga},{" "}
-                      {data?.plan_properties.property.state}
+                      {data?.plan_properties?.property?.lga},{" "}
+                      {data?.plan_properties?.property?.state}
                     </p>
                   </div>
                   <div className="flex items-center gap-4 text-[10px] ">
@@ -737,7 +737,7 @@ const MyPropertyDetail = () => {
                       />
 
                       <span className="mr-1">
-                        {data?.plan_properties.property.size} Sq M
+                        {data?.plan_properties?.property?.size} Sq M
                       </span>
                     </div>
 
@@ -794,7 +794,7 @@ const MyPropertyDetail = () => {
                   <p className="text-md font-bold">
                     {" "}
                     {formatPrice(
-                      data?.plan_properties.infrastructure_amount || 0
+                      data?.plan_properties?.infrastructure_amount || 0
                     )}{" "}
                   </p>
                 </div>
@@ -822,7 +822,7 @@ const MyPropertyDetail = () => {
                   <p className="text-sm font-bold ">Total:</p>
                   <p className="text-md font-bold">
                     {" "}
-                    {formatPrice(data?.plan_properties.other_amount || 0)}{" "}
+                    {formatPrice(data?.plan_properties?.other_amount || 0)}{" "}
                   </p>
                 </div>
               </div>
@@ -837,7 +837,7 @@ const MyPropertyDetail = () => {
       </div>
 
       {/* Payment Schedule List */}
-      {data?.plan_properties.payment_type === "2" && (
+      {data?.plan_properties?.payment_type === "2" && (
         <div className=" flex flex-col md:flex-row gap-3 justify-between md:items-center bg-white py-4 px-4 md:px-12 rounded-3xl">
           <div className="flex flex-col w-full md:w-[60%]">
             <h4 className=" font-bold text-md">Payment List</h4>
