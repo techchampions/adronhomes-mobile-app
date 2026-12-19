@@ -185,15 +185,15 @@ const AccountSelect: React.FC<Prop> = ({ users, values }) => {
     setShowLoginModal(true);
     
     try {
-      // Perform actual login
-      await Auth.loginStep2(values, customer_code, navigate);
-      
-      // Wait for animation to complete
-      await new Promise(resolve => setTimeout(resolve, 2400));
-      
-      // Navigate directly to dashboard after successful login
-      navigate('/dashboard', { replace: true });
-      
+      const loggedIn = await Auth.loginStep2(values, customer_code, navigate);
+
+      if (!loggedIn) {
+        setShowLoginModal(false);
+        setIsProcessing(false);
+        return;
+      }
+
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       console.error('Login error:', error);
       setShowLoginModal(false);

@@ -25,8 +25,29 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error: ApiError) => {
-    if (error.status === 401) {
-      Auth.sessionExpire();
+    const status =
+      (error.response as { status?: number } | undefined)?.status ??
+      error.status;
+    if (status === 401) {
+      const headers = (
+        error as ApiError & {
+          config?: {
+            headers?: {
+              get?: (name: string) => unknown;
+              Authorization?: unknown;
+            };
+          };
+        }
+      ).config?.headers;
+      const raw = headers?.get?.("Authorization") ?? headers?.Authorization ?? "";
+      const requestToken = String(raw).replace(/^Bearer\s+/i, "");
+      const currentToken = useUserStore.getState().token;
+      const staleRequest =
+        Boolean(currentToken) && requestToken !== currentToken;
+
+      if (!staleRequest) {
+        Auth.sessionExpire();
+      }
     }
     return Promise.reject(error);
   }

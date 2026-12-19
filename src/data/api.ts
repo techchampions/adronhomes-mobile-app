@@ -126,6 +126,39 @@ export const getPaymentReciept = async (
   const res = await apiClient.get(`/get-receipt/payment/${id}`);
   return res.data;
 };
+const receiptFileUrl = (downloadUrl: string) => {
+  const url = new URL(downloadUrl, window.location.origin);
+  if (url.pathname.startsWith("/storage/")) {
+    return `${url.pathname}${url.search}`;
+  }
+  return downloadUrl;
+};
+
+export const getContractTransactionReceipt = async (
+  id: number | string
+): Promise<Blob> => {
+  const res = await apiClient.get(`/get-receipt/contract/${id}`, {
+    responseType: "blob",
+  });
+  const payload = res.data as Blob;
+  if ((payload.type || "").includes("application/pdf")) {
+    return payload;
+  }
+
+  const receipt = JSON.parse(await payload.text()) as {
+    download_url?: string;
+    message?: string;
+  };
+  if (!receipt.download_url) {
+    throw new Error(receipt.message || "Could not generate receipt");
+  }
+
+  const fileResponse = await fetch(receiptFileUrl(receipt.download_url));
+  if (!fileResponse.ok) {
+    throw new Error("Download failed");
+  }
+  return fileResponse.blob();
+};
 
 //get Notifications
 export const getNotifications = async (

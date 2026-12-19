@@ -98,35 +98,30 @@ const loginStep2 = async (
 ) => {
   try {
     const response = await apiClient.post(
-      `/login?type=customer&customer_code=${customer_code}`,
+      `/login?type=customer&customer_code=${encodeURIComponent(customer_code)}`,
       {
         email: values.email,
         password: values.password,
       }
     );
 
-    if (response.data.success && response.data.otpVerified) {
+    if (response.data.success && response.data.token) {
+      const { setToken: saveToken, setIsLoggedIn: saveLoggedIn } =
+        useUserStore.getState();
+      const { setHasCompletedOnboarding: saveOnboarding, setStep: saveStep } =
+        useOnboardingStore.getState();
+      saveToken(response.data.token);
+      saveOnboarding(true);
+      saveLoggedIn(true);
+      saveStep("onboarding complete");
       showToast("User LoggedIn successfully!", "success");
-      setToken(response.data.token); // Save token in store
-      setHasCompletedOnboarding(true); // Set onboarding state in store
-      setIsLoggedIn(true); // Set logged-in state in store
-      setStep("onboarding complete");
-    } else if (response.data.success && !response.data.otpVerified) {
-      showToast(
-        "User LoggedIn successfully!... please verify account",
-        "success"
-      );
-      setToken(response.data.token); // Save token in store
-      setIsLoggedIn(false); // Set logged-in state in store
-      // await getUser();
-      handleResendOTP();
-      setStep("verify OTP");
       if (navigate) {
-        navigate("/verify-otp");
+        navigate("/dashboard");
       }
+      return true;
     } else if (!response.data.success && response.data.multiple_accounts) {
       showToast(response.data.message, "success");
-      return response.data.accounts;
+      return false;
     } else if (response.data.errors) {
       const errorMessages = Object.values(response.data.errors)
         .flat()
@@ -135,6 +130,7 @@ const loginStep2 = async (
     } else if (response.data.message) {
       showToast(response.data.message, "error");
     }
+    return false;
   } catch (error: unknown) {
     const apiError = error as ApiError;
     if (apiError.response) {
@@ -149,6 +145,7 @@ const loginStep2 = async (
         showToast("An unexpected error occurred. Please try again.", "error");
       }
     }
+    return false;
   } finally {
     // setSubmitting(false);
   }
